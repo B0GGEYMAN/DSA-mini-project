@@ -1,6 +1,8 @@
 // JavaScript code to manage the queue system
 const clientForm = document.getElementById("clientForm");
 const clientTable = document.getElementById("clientTable").querySelector("tbody");
+const serveButton = document.getElementById("serveButton");
+const message = document.getElementById("message");
 
 const clients = []; // Array to hold the clients (queue)
 
@@ -30,6 +32,7 @@ clientForm.addEventListener("submit", (e) => {
     // Add client to the queue
     const newClient = { name, policy, startDate, maturityDate, nominee };
     clients.push(newClient);
+    message.textContent = `Client added: ${name}`;
     displayClients();
 
     // Reset the form
@@ -51,14 +54,27 @@ function displayClients() {
 
         const button = document.createElement("button");
         button.className = "remove-btn";
-        button.textContent = "Remove";
+        button.textContent = "Leave Queue";
+        button.setAttribute("aria-label", `Leave Queue: ${client.name}`); // tells screen readers which client
         button.addEventListener("click", () => removeClient(index));
         row.insertCell().appendChild(button);
     });
 }
 
-// Function to remove the first client in the queue
+// Serve the first client in the queue (dequeue)
+serveButton.addEventListener("click", () => {
+    if (clients.length === 0) {
+        message.textContent = "No clients in the queue.";
+        return;
+    }
+    const client = clients.shift(); // Remove the first client
+    message.textContent = `Serving client: ${client.name}`;
+    displayClients();
+});
+
+// Function to remove a client who leaves the queue without being served
 function removeClient(index) {
-    clients.splice(index, 1); // Remove the client at the index
+    const client = clients.splice(index, 1)[0]; // Remove the client at the index
+    message.textContent = `${client.name} left the queue.`;
     displayClients(); // Refresh the table
 }
