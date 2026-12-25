@@ -36,18 +36,19 @@ function displayClients() {
     clientTable.innerHTML = ""; // Clear table
 
     clients.forEach((client, index) => {
-        const row = document.createElement("tr");
+        const row = clientTable.insertRow();
+        const details = [client.name, client.policy, client.startDate, client.maturityDate, client.nominee];
 
-        row.innerHTML = `
-            <td>${client.name}</td>
-            <td>${client.policy}</td>
-            <td>${client.startDate}</td>
-            <td>${client.maturityDate}</td>
-            <td>${client.nominee}</td>
-            <td><button class="remove-btn" onclick="removeClient(${index})">Remove</button></td>
-        `;
+        // textContent shows the text exactly as typed. innerHTML would run any HTML inside a name.
+        details.forEach((text) => {
+            row.insertCell().textContent = text;
+        });
 
-        clientTable.appendChild(row);
+        const button = document.createElement("button");
+        button.className = "remove-btn";
+        button.textContent = "Remove";
+        button.addEventListener("click", () => removeClient(index));
+        row.insertCell().appendChild(button);
     });
 }
 
