@@ -60,6 +60,16 @@ void displayQueue() {
     }
 }
 
+// Frees the customers who are still waiting when the program closes.
+void clearQueue() {
+    while (front != NULL) {
+        struct Customer* temp = front;
+        front = front->next;
+        free(temp);
+    }
+    rear = NULL;
+}
+
 int main() {
     int choice, id;
     char name[100];
@@ -95,9 +105,7 @@ int main() {
         }
     } while (choice != 4);
 
-    while (front != NULL) {
-        dequeue();
-    }
+    clearQueue();
 
     return 0;
 }
