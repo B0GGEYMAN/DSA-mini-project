@@ -1,6 +1,8 @@
 // JavaScript code to manage the queue system
 const clientForm = document.getElementById("clientForm");
 const clientTable = document.getElementById("clientTable").querySelector("tbody");
+const serveButton = document.getElementById("serveButton");
+const message = document.getElementById("message");
 
 const clients = []; // Array to hold the clients (queue)
 
@@ -8,7 +10,12 @@ const clients = []; // Array to hold the clients (queue)
 function getDateOffset(offsetYears) {
     const date = new Date();
     date.setFullYear(date.getFullYear() + offsetYears);
-    return date.toISOString().split("T")[0]; // Return YYYY-MM-DD
+
+    // Build YYYY-MM-DD from the local date. toISOString() would give the UTC date,
+    // which in India is still yesterday until 05:30.
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // getMonth() counts from 0
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
 }
 
 // Function to add client to the queue
@@ -25,6 +32,7 @@ clientForm.addEventListener("submit", (e) => {
     // Add client to the queue
     const newClient = { name, policy, startDate, maturityDate, nominee };
     clients.push(newClient);
+    message.textContent = `Client added: ${name}`;
     displayClients();
 
     // Reset the form
@@ -36,23 +44,37 @@ function displayClients() {
     clientTable.innerHTML = ""; // Clear table
 
     clients.forEach((client, index) => {
-        const row = document.createElement("tr");
+        const row = clientTable.insertRow();
+        const details = [client.name, client.policy, client.startDate, client.maturityDate, client.nominee];
 
-        row.innerHTML = `
-            <td>${client.name}</td>
-            <td>${client.policy}</td>
-            <td>${client.startDate}</td>
-            <td>${client.maturityDate}</td>
-            <td>${client.nominee}</td>
-            <td><button class="remove-btn" onclick="removeClient(${index})">Remove</button></td>
-        `;
+        // textContent shows the text exactly as typed. innerHTML would run any HTML inside a name.
+        details.forEach((text) => {
+            row.insertCell().textContent = text;
+        });
 
-        clientTable.appendChild(row);
+        const button = document.createElement("button");
+        button.className = "remove-btn";
+        button.textContent = "Leave Queue";
+        button.setAttribute("aria-label", `Leave Queue: ${client.name}`); // tells screen readers which client
+        button.addEventListener("click", () => removeClient(index));
+        row.insertCell().appendChild(button);
     });
 }
 
-// Function to remove the first client in the queue
+// Serve the first client in the queue (dequeue)
+serveButton.addEventListener("click", () => {
+    if (clients.length === 0) {
+        message.textContent = "No clients in the queue.";
+        return;
+    }
+    const client = clients.shift(); // Remove the first client
+    message.textContent = `Serving client: ${client.name}`;
+    displayClients();
+});
+
+// Function to remove a client who leaves the queue without being served
 function removeClient(index) {
-    clients.splice(index, 1); // Remove the client at the index
+    const client = clients.splice(index, 1)[0]; // Remove the client at the index
+    message.textContent = `${client.name} left the queue.`;
     displayClients(); // Refresh the table
 }
