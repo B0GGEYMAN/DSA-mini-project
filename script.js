@@ -8,7 +8,12 @@ const clients = []; // Array to hold the clients (queue)
 function getDateOffset(offsetYears) {
     const date = new Date();
     date.setFullYear(date.getFullYear() + offsetYears);
-    return date.toISOString().split("T")[0]; // Return YYYY-MM-DD
+
+    // Build YYYY-MM-DD from the local date. toISOString() would give the UTC date,
+    // which in India is still yesterday until 05:30.
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // getMonth() counts from 0
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
 }
 
 // Function to add client to the queue
