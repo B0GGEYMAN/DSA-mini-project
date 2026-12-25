@@ -50,8 +50,47 @@ Current queue of customers:
 Customer ID: 7, Name: Ravi
 Exiting..."
 
+check "a menu choice that is not 1 to 4 is refused once" \
+"abc\n2x\n9\n\n4\n" \
+"Invalid choice, please try again.
+Invalid choice, please try again.
+Invalid choice, please try again.
+Invalid choice, please try again.
+Exiting..."
+
+check "end of input at the menu exits" "" "Exiting..."
+
+check "end of input while adding a customer exits" "1\n5\n" \
+"Name cannot be empty.
+Exiting..."
+
+bad_id="Invalid ID. Use a whole number from 1 to 999999999."
+check "a bad ID is refused" \
+"1\nabc\n1\n5x\n1\n0\n1\n-3\n1\n99999999999\n1\n\n3\n4\n" \
+"$bad_id
+$bad_id
+$bad_id
+$bad_id
+$bad_id
+$bad_id
+No customers in the queue.
+Exiting..."
+
 check "the largest ID is stored exactly" "1\n999999999\nAsha\n4\n" \
 "Customer added: Asha (ID: 999999999)
+Exiting..."
+
+check "an empty name is refused" "1\n5\n\n1\n5\n   \n3\n4\n" \
+"Name cannot be empty.
+Name cannot be empty.
+No customers in the queue.
+Exiting..."
+
+name99=$(printf 'A%.0s' {1..99})
+check "a long name is cut to 99 characters" "1\n5\n${name99}BCD\n3\n4\n" \
+"Customer added: $name99 (ID: 5)
+Current queue of customers:
+Customer ID: 5, Name: $name99
 Exiting..."
 
 echo "$passed passed, $failed failed"
